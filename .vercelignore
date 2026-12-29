@@ -1,0 +1,21 @@
+# Referências locais da marca
+/Design-System*/
+/Em-operacao/
+/Motion/
+/Portal/
+/*.zip
+/Kinexia-*.html
+/Kinexia-*/
+
+# Arquivos locais e de operação
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+.github/
+.githooks/
+/qa/
+AGENTS.md
+README.md
+scripts/vercel.mjs

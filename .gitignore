@@ -23,3 +23,5 @@ coverage/
 
 # Pacotes de referência da marca
 /*.zip
+/Kinexia-*/
+/qa/results/

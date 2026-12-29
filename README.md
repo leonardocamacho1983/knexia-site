@@ -53,3 +53,61 @@ O hook bloqueia envios diretos para `main` neste clone. A regra local não se ap
    git pull --ff-only origin main
    git status -sb
    ```
+
+## QA automatizado
+
+O [robô de QA](.github/workflows/qa.yml) separa os resultados de três ambientes. **Demo** testa o robô com páginas fictícias. **Build** verifica a página inicial compilada. **Public** verifica a página inicial pública. Uma demonstração aprovada não comprova a qualidade do site.
+
+| Quando | O que roda |
+| --- | --- |
+| PR para a `main` e atualização da `main` | Proteções de Git e Vercel, dependências, autoteste, scripts do site e auditoria do build |
+| Todos os dias às 11h23 UTC | HTTPS, resposta 200 e HTML da página pública |
+| Segunda às 11h17 UTC | Rotina completa com auditoria da página pública |
+| Dia 1 às 11h37 UTC | Rotina completa e [roteiro mensal](qa/review.md) |
+| Actions → QA → Run workflow | Rotina completa sob demanda |
+
+Os horários são aproximados. Os agendamentos entram em vigor após a inclusão do workflow na `main`. Defina a variável de repositório `QA_SITE_URL` com o endereço HTTPS da página pública, sem parâmetros ou credenciais. Enquanto não houver build ou URL, confira os avisos de etapas pendentes.
+
+### Ler o resultado
+
+Em **Actions → QA**, abra a execução e leia o resumo. Nos artefatos ficam os relatórios Markdown e JSON e as capturas do Chromium por até 60 dias. Use apenas páginas públicas sem dados de clientes. O workflow não recebe tokens da Vercel nem envia formulários.
+
+- **Bloqueio** faz o teste falhar. Exemplos incluem erros de execução, links internos 404 ou 410, conteúdo fora da tela e violações graves do axe. A verificação só impede merge se o GitHub exigir **QA Knexia** na proteção da branch.
+- **Alerta** pede revisão. Inclui notas abaixo das metas, metadados ausentes e alterações visuais superiores a 1%. A medição de laboratório varia entre execuções.
+- **Pendente** indica que faltam dados ou revisão humana. Os sinais de SEO, AEO e GEO ajudam a investigar o conteúdo. As citações reais, o INP e as conversões exigem dados externos.
+
+### Rodar na raiz do repositório
+
+Use Node.js 24, npm e Python 3.
+
+```sh
+npm ci --prefix qa --ignore-scripts
+qa/node_modules/.bin/playwright install chromium firefox webkit
+node --test qa/*.test.mjs
+node qa/run.mjs demo
+node qa/site.mjs
+node qa/run.mjs build
+```
+
+Em produção, defina `QA_SITE_URL` e rode `python3 qa/home.py` para uma checagem rápida ou `node qa/run.mjs public` para a completa. Os relatórios locais ficam em uma pasta temporária indicada ao final da execução. Para escolher outra pasta, defina `QA_OUTPUT`.
+
+### Integrar a aplicação
+
+- A rotina usa `npm ci` na raiz quando há `package.json` e `package-lock.json`. Executa os scripts definidos entre `lint`, `typecheck`, `test`, `build`, `test:seo`, `test:a11y` e `test:e2e`. Se nenhum estiver definido, falha. Adicione jornadas específicas nos testes da aplicação.
+- O servidor local procura `index.html` em `dist/`, `out/`, `build/` ou `public/`. Para renderização por servidor, adapte o comando de inicialização ao framework antes de exigir o teste.
+- O robô usa Chromium a 390 e 1440 px, Firefox e WebKit em desktop. Confere até 30 links internos sem parâmetros por HEAD. As metas de laboratório ficam em [lab.mjs](qa/lab.mjs). Os testes de acessibilidade automáticos não cobrem toda a WCAG.
+- Para comparar capturas, revise as imagens do primeiro build no GitHub e salve as aprovadas em `qa/baseline/mobile.png` e `qa/baseline/desktop.png`. A referência nunca é atualizada automaticamente.
+
+## Vercel
+
+Use a CLI da Vercel com a conta corporativa. O script confere o e-mail da sessão e o ID da equipe antes de consultar o projeto. O endereço e as credenciais ficam fora do repositório.
+
+| Comando | Verificação ou ação |
+| --- | --- |
+| `node scripts/vercel.mjs account` | Confere a conta e a equipe, mesmo antes do vínculo. |
+| `node scripts/vercel.mjs check` | Confere também o vínculo local e o projeto remoto `knexia-site`. |
+| `node scripts/vercel.mjs dry` | Lista o que seria enviado, sem publicar. |
+| `node scripts/vercel.mjs preview` | Publica uma prévia após validar o destino. |
+| `node scripts/vercel.mjs production` | Publica em produção após validar o destino. |
+
+Se a conta estiver incorreta, entre com o login corporativo usando `vercel login` e repita a verificação. Em um clone sem vínculo, confirme a conta antes de vincular o projeto existente. Revise a lista de arquivos com `dry` antes de publicar. A proteção vale para os comandos acima. O painel, a CLI direta e integrações externas não passam pelo script.

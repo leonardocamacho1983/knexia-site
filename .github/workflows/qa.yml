@@ -1,0 +1,40 @@
+name: QA
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    name: QA Knexia
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Validar Git, arquivos e destino da Vercel
+        run: node --test qa/setup.test.mjs
+      - name: Verificar a aplicação
+        run: node qa/site.mjs
+      - name: Conferir página pública
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          QA_SITE_URL: ${{ vars.QA_SITE_URL }}
+        run: python3 qa/home.py

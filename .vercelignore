@@ -14,6 +14,7 @@
 *.key
 .github/
 .githooks/
+/qa/
 AGENTS.md
 README.md
 scripts/vercel.mjs

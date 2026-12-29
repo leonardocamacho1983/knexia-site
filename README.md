@@ -54,6 +54,22 @@ O hook bloqueia envios diretos para `main` neste clone. A regra local não se ap
    git status -sb
    ```
 
+## QA automatizado
+
+O [workflow de QA](.github/workflows/qa.yml) roda em PRs para `main` e em atualizações da `main`. Depois que o workflow entrar na `main`, também poderá ser executado pelo menu **Actions → QA → Run workflow** e rodará às segundas, às 11h17 UTC.
+
+| Comando local na raiz | O que verifica |
+| --- | --- |
+| `node --test qa/setup.test.mjs` | Hook de Git, arquivos de uso local e bloqueios de destino com uma Vercel simulada. |
+| `node qa/site.mjs` | Instalação limpa via `npm ci` e scripts disponíveis de lint, tipos, testes, build, SEO, acessibilidade e navegação. |
+| `QA_SITE_URL=https://example.org python3 qa/home.py` | Resposta HTTPS 200 e presença de título, H1, idioma, descrição e viewport no HTML da página inicial. Substitua a URL pela do site. |
+
+Sem `package.json`, o workflow avisa que a aplicação ainda não foi testada. Ao adicionar o site, inclua o lockfile e configure os scripts aplicáveis (`lint`, `typecheck`, `test`, `build`, `test:seo`, `test:a11y` e `test:e2e`). A ausência de todos eles faz a etapa falhar.
+
+Para a verificação semanal e manual da página, defina a variável de repositório `QA_SITE_URL` com a URL pública de produção. Sem URL, a etapa emite um aviso. O resultado da página pública é independente da revisão de cada PR.
+
+O workflow usa permissões de leitura e não faz deploy. Para exigir aprovação dos testes antes do merge, selecione a verificação **QA Knexia** na regra de proteção de `main` no GitHub.
+
 ## Vercel
 
 Use a CLI da Vercel com a conta corporativa. O script confere o e-mail da sessão e o ID da equipe antes de consultar o projeto. O endereço e as credenciais ficam fora do repositório.

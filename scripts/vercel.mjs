@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const identity = '3e00ea3cec82a243f9d0d5cf1729623c0d1cb36bd5da7e7fa9953022be1b13d1'
 const projectName = 'knexia-site'
+const projectHash = '8758606d396a4bef8f4311ff88469bcc582b98500332d095ab5b42221cda28a2'
 
 function cli(args, stream = false) {
   try {
@@ -34,7 +35,8 @@ function run([mode = 'check', ...extra]) {
   const team = account()
   if (mode === 'account') return
   const link = JSON.parse(readFileSync(new URL('../.vercel/project.json', import.meta.url), 'utf8'))
-  if (link.orgId !== team.id || link.projectName !== projectName || !link.projectId) {
+  if (link.orgId !== team.id || link.projectName !== projectName ||
+      createHash('sha256').update(link.projectId || '').digest('hex') !== projectHash) {
     throw new Error('O vínculo local não corresponde ao projeto corporativo.')
   }
   for (const [name, value] of Object.entries({

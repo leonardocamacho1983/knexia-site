@@ -53,3 +53,17 @@ O hook bloqueia envios diretos para `main` neste clone. A regra local não se ap
    git pull --ff-only origin main
    git status -sb
    ```
+
+## Vercel
+
+Use a CLI da Vercel com a conta corporativa. O script confere o e-mail da sessão e o ID da equipe antes de consultar o projeto. O endereço e as credenciais ficam fora do repositório.
+
+| Comando | Verificação ou ação |
+| --- | --- |
+| `node scripts/vercel.mjs account` | Confere a conta e a equipe, mesmo antes do vínculo. |
+| `node scripts/vercel.mjs check` | Confere também o vínculo local e o projeto remoto `knexia-site`. |
+| `node scripts/vercel.mjs dry` | Lista o que seria enviado, sem publicar. |
+| `node scripts/vercel.mjs preview` | Publica uma prévia após validar o destino. |
+| `node scripts/vercel.mjs production` | Publica em produção após validar o destino. |
+
+Se a conta estiver incorreta, entre com o login corporativo usando `vercel login` e repita a verificação. Em um clone sem vínculo, confirme a conta antes de vincular o projeto existente. Revise a lista de arquivos com `dry` antes de publicar. A proteção vale para os comandos acima. O painel, a CLI direta e integrações externas não passam pelo script.

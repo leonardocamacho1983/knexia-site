@@ -1,4 +1,6 @@
-import { launch } from 'chrome-launcher'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { chromium } from 'playwright'
 import lighthouse from 'lighthouse'
 import desktop from 'lighthouse/core/config/desktop-config.js'
@@ -38,17 +40,22 @@ export function score(lhr, record) {
 }
 
 export async function lab(url, add) {
-  const chrome = await launch({
-    chromePath: chromium.executablePath(),
-    chromeFlags: ['--headless=new', '--disable-gpu', '--disable-dev-shm-usage'],
-  })
+  // O mesmo navegador usado pelo Playwright abre uma porta local temporária para o Lighthouse.
+  const profile = mkdtempSync(join(tmpdir(), 'knexia-lh-'))
+  let chrome
   try {
+    chrome = await chromium.launchPersistentContext(profile, {
+      args: ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1'],
+    })
+    const port = Number(readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0])
+    if (!Number.isInteger(port) || port < 1) throw new Error('Porta local do Chromium indisponível')
     for (const device of ['mobile', 'desktop']) {
       const config = device === 'desktop' ? desktop : agents
-      const { lhr } = await lighthouse(url, { port: chrome.port, logLevel: 'error', output: 'json' }, config)
+      const { lhr } = await lighthouse(url, { port, logLevel: 'error', output: 'json' }, config)
       score(lhr, (level, name, value) => add(level, device + ' · ' + name, value))
     }
   } finally {
-    await chrome.kill()
+    await chrome?.close()
+    rmSync(profile, { recursive: true, force: true })
   }
 }

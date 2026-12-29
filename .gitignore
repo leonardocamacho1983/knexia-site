@@ -1,0 +1,25 @@
+# Sistema e editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Configuração local e credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vercel/
+
+# Dependências, caches e saídas de build
+node_modules/
+dist/
+build/
+coverage/
+.next/
+.astro/
+.cache/
+*.log
+
+# Pacotes de referência da marca
+/*.zip

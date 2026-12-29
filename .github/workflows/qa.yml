@@ -6,21 +6,26 @@ on:
   push:
     branches: [main]
   schedule:
+    - cron: '23 11 * * *'
     - cron: '17 11 * * 1'
+    - cron: '37 11 1 * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: qa-${{ github.event_name }}-${{ github.ref }}
+  group: qa-${{ github.event.schedule || github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   qa:
+    if: github.event.schedule != '23 11 * * *'
     name: QA Knexia
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    env:
+      QA_OUTPUT: ${{ github.workspace }}/qa/results
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,12 +34,48 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Validar Git, arquivos e destino da Vercel
-        run: node --test qa/setup.test.mjs
+      - name: Instalar as ferramentas do robô
+        run: npm ci --prefix qa --ignore-scripts
+      - name: Validar proteções e metas
+        run: node --test qa/*.test.mjs
+      - name: Verificar dependências
+        run: |
+          npm audit --prefix qa --audit-level=high
+          if test -f package-lock.json; then npm audit --audit-level=high; fi
+      - name: Preparar os navegadores
+        run: qa/node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - name: Testar o robô com páginas fictícias
+        run: node qa/run.mjs demo
       - name: Verificar a aplicação
         run: node qa/site.mjs
-      - name: Conferir página pública
+      - name: Auditar o site compilado
+        run: node qa/run.mjs build
+      - name: Auditar a página pública
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          QA_SITE_URL: ${{ vars.QA_SITE_URL }}
+        run: node qa/run.mjs public
+      - name: Gerar roteiro mensal de revisão
+        if: github.event.schedule == '37 11 1 * *' || github.event_name == 'workflow_dispatch'
+        run: cat qa/review.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar relatórios e capturas
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qa-${{ github.run_id }}-${{ github.run_attempt }}
+          path: qa/results/
+          retention-days: 60
+          if-no-files-found: warn
+
+  disponibilidade:
+    if: github.event.schedule == '23 11 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verificar página pública
         env:
           QA_SITE_URL: ${{ vars.QA_SITE_URL }}
         run: python3 qa/home.py

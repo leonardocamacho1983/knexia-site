@@ -17,13 +17,14 @@ test('o hook permite uma branch de trabalho e bloqueia qualquer envio para main'
 test('credenciais locais e pacotes de referência ficam fora do Git e do deploy', () => {
   const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0')
   const privatePath = /(^|\/)(\.env(\..+)?|\.vercel|[^/]+\.(key|pem))($|\/)|^[^/]+\.zip$|^(Design-System[^/]*|Em-operacao|Motion|Portal)\/|^Kinexia-.*\.html$/i
-  assert.deepEqual(files.filter(file => privatePath.test(file) && !file.endsWith('.env.example')), [])
+  assert.deepEqual(files.filter(file => /^Kinexia-[^/]+\//i.test(file) ||
+    (privatePath.test(file) && !file.endsWith('.env.example'))), [])
   const ignore = readFileSync('.vercelignore', 'utf8').split(/\r?\n/)
   for (const rule of ['.env', '.env.*', '*.key', '*.pem', '/*.zip', '/Design-System*/',
-    '/Em-operacao/', '/Motion/', '/Portal/', '/Kinexia-*.html', '/qa/']) {
+    '/Em-operacao/', '/Motion/', '/Portal/', '/Kinexia-*.html', '/Kinexia-*/', '/qa/']) {
     assert.ok(ignore.includes(rule), 'Regra ausente em .vercelignore: ' + rule)
   }
-  for (const path of ['.env.local', '.vercel/project.json', 'private.key', 'marca.zip']) {
+  for (const path of ['.env.local', '.vercel/project.json', 'private.key', 'marca.zip', 'Kinexia-Marca/test.svg', 'qa/results/report.json']) {
     execFileSync('git', ['check-ignore', '--no-index', '--quiet', path])
   }
 })

@@ -56,19 +56,47 @@ O hook bloqueia envios diretos para `main` neste clone. A regra local não se ap
 
 ## QA automatizado
 
-O [workflow de QA](.github/workflows/qa.yml) roda em PRs para `main` e em atualizações da `main`. Depois que o workflow entrar na `main`, também poderá ser executado pelo menu **Actions → QA → Run workflow** e rodará às segundas, às 11h17 UTC.
+O [robô de QA](.github/workflows/qa.yml) separa os resultados de três ambientes. **Demo** testa o robô com páginas fictícias. **Build** verifica a página inicial compilada. **Public** verifica a página inicial pública. Uma demonstração aprovada não comprova a qualidade do site.
 
-| Comando local na raiz | O que verifica |
+| Quando | O que roda |
 | --- | --- |
-| `node --test qa/setup.test.mjs` | Hook de Git, arquivos de uso local e bloqueios de destino com uma Vercel simulada. |
-| `node qa/site.mjs` | Instalação limpa via `npm ci` e scripts disponíveis de lint, tipos, testes, build, SEO, acessibilidade e navegação. |
-| `QA_SITE_URL=https://example.org python3 qa/home.py` | Resposta HTTPS 200 e presença de título, H1, idioma, descrição e viewport no HTML da página inicial. Substitua a URL pela do site. |
+| PR para a `main` e atualização da `main` | Proteções de Git e Vercel, dependências, autoteste, scripts do site e auditoria do build |
+| Todos os dias às 11h23 UTC | HTTPS, resposta 200 e HTML da página pública |
+| Segunda às 11h17 UTC | Rotina completa com auditoria da página pública |
+| Dia 1 às 11h37 UTC | Rotina completa e [roteiro mensal](qa/review.md) |
+| Actions → QA → Run workflow | Rotina completa sob demanda |
 
-Sem `package.json`, o workflow avisa que a aplicação ainda não foi testada. Ao adicionar o site, inclua o lockfile e configure os scripts aplicáveis (`lint`, `typecheck`, `test`, `build`, `test:seo`, `test:a11y` e `test:e2e`). A ausência de todos eles faz a etapa falhar.
+Os horários são aproximados. Os agendamentos entram em vigor após a inclusão do workflow na `main`. Defina a variável de repositório `QA_SITE_URL` com o endereço HTTPS da página pública, sem parâmetros ou credenciais. Enquanto não houver build ou URL, confira os avisos de etapas pendentes.
 
-Para a verificação semanal e manual da página, defina a variável de repositório `QA_SITE_URL` com a URL pública de produção. Sem URL, a etapa emite um aviso. O resultado da página pública é independente da revisão de cada PR.
+### Ler o resultado
 
-O workflow usa permissões de leitura e não faz deploy. Para exigir aprovação dos testes antes do merge, selecione a verificação **QA Knexia** na regra de proteção de `main` no GitHub.
+Em **Actions → QA**, abra a execução e leia o resumo. Nos artefatos ficam os relatórios Markdown e JSON e as capturas do Chromium por até 60 dias. Use apenas páginas públicas sem dados de clientes. O workflow não recebe tokens da Vercel nem envia formulários.
+
+- **Bloqueio** faz o teste falhar. Exemplos incluem erros de execução, links internos 404 ou 410, conteúdo fora da tela e violações graves do axe. A verificação só impede merge se o GitHub exigir **QA Knexia** na proteção da branch.
+- **Alerta** pede revisão. Inclui notas abaixo das metas, metadados ausentes e alterações visuais superiores a 1%. A medição de laboratório varia entre execuções.
+- **Pendente** indica que faltam dados ou revisão humana. Os sinais de SEO, AEO e GEO ajudam a investigar o conteúdo. As citações reais, o INP e as conversões exigem dados externos.
+
+### Rodar na raiz do repositório
+
+Use Node.js 24, npm e Python 3.
+
+```sh
+npm ci --prefix qa --ignore-scripts
+qa/node_modules/.bin/playwright install chromium firefox webkit
+node --test qa/*.test.mjs
+node qa/run.mjs demo
+node qa/site.mjs
+node qa/run.mjs build
+```
+
+Em produção, defina `QA_SITE_URL` e rode `python3 qa/home.py` para uma checagem rápida ou `node qa/run.mjs public` para a completa. Os relatórios locais ficam em uma pasta temporária indicada ao final da execução. Para escolher outra pasta, defina `QA_OUTPUT`.
+
+### Integrar a aplicação
+
+- A rotina usa `npm ci` na raiz quando há `package.json` e `package-lock.json`. Executa os scripts definidos entre `lint`, `typecheck`, `test`, `build`, `test:seo`, `test:a11y` e `test:e2e`. Se nenhum estiver definido, falha. Adicione jornadas específicas nos testes da aplicação.
+- O servidor local procura `index.html` em `dist/`, `out/`, `build/` ou `public/`. Para renderização por servidor, adapte o comando de inicialização ao framework antes de exigir o teste.
+- O robô usa Chromium a 390 e 1440 px, Firefox e WebKit em desktop. Confere até 30 links internos sem parâmetros por HEAD. As metas de laboratório ficam em [lab.mjs](qa/lab.mjs). Os testes de acessibilidade automáticos não cobrem toda a WCAG.
+- Para comparar capturas, revise as imagens do primeiro build no GitHub e salve as aprovadas em `qa/baseline/mobile.png` e `qa/baseline/desktop.png`. A referência nunca é atualizada automaticamente.
 
 ## Vercel
 

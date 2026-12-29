@@ -4,7 +4,7 @@
 - Para uma tarefa nova, parta da `main` atualizada e crie uma branch por assunto. Continue na branch atual quando a tarefa já estiver em andamento.
 - Este repositório é público. Adicione arquivos por caminho explícito. Revise o diff preparado e exclua segredos, referências internas e artefatos de build.
 - Execute as verificações disponíveis e informe o que foi testado e o que ficou pendente.
-- Rode `node --test qa/setup.test.mjs` na raiz e confira as etapas de [QA](README.md#qa-automatizado). Não informe como aprovados os testes que não foram executados.
+- Siga as etapas de [QA](README.md#qa-automatizado). Diferencie o autoteste do robô, o site compilado e a produção. Informe os testes pendentes.
 - Use commits pequenos em português no formato `tipo: descrição`. Envie a branch de trabalho e abra PR para `main` quando a publicação estiver autorizada. Não faça push direto para `main`, force push ou merge sem autorização.
 
 ## Vercel

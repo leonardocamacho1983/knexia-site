@@ -30,7 +30,8 @@ class Home(HTMLParser):
 
 
 def check(url):
-    if urlsplit(url).scheme != "https":
+    parts = urlsplit(url)
+    if parts.scheme != "https" or parts.username or parts.password or parts.query or parts.fragment:
         raise ValueError("Use a URL pública HTTPS da página inicial.")
     with urlopen(url, timeout=20) as response:
         if response.status != 200 or urlsplit(response.url).scheme != "https":

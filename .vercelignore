@@ -5,6 +5,7 @@
 /Portal/
 /*.zip
 /Kinexia-*.html
+/Kinexia-*/
 
 # Arquivos locais e de operação
 .DS_Store

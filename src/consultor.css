@@ -1,0 +1,88 @@
+.mesa{background:var(--deep);min-height:calc(100svh - var(--header));display:grid;place-items:center;padding:clamp(48px,5vw,110px) var(--g) clamp(135px,14vw,290px);color:var(--bone);position:relative;isolation:isolate}
+.mesa .bridge{position:absolute;inset:auto 0 0;height:clamp(140px,19vw,360px);min-height:0;z-index:-1;pointer-events:none}
+.mesa .bridge:after{content:"";position:absolute;inset:0;background:linear-gradient(var(--deep),transparent 65%)}
+#dialogo{width:min(100%,850px);min-width:0;overflow-wrap:anywhere;outline:none;font-size:clamp(17px,1.32vw,22px);line-height:1.42;letter-spacing:-.015em}
+.mesa a:not(.cta):hover,.mesa button:not(.cta):hover,.mesa summary:hover{color:var(--highlight)}
+.mesa :focus-visible{outline-color:var(--highlight)}
+.mesa .topoMesa,.mesa .mono,.mesaLinks,.nomeLinha{display:flex;align-items:center}
+.mesa .topoMesa{justify-content:space-between;gap:15px;padding-bottom:14px;border-bottom:1px solid #f7f4eb47;margin:0 0 clamp(23px,2.3vw,44px)}
+.mesa .mono{color:var(--highlight);font-size:clamp(12px,.99vw,16px);gap:14px;text-align:left}
+.mesa .mono i{background:var(--verm);border-radius:50%;height:25px;aspect-ratio:1;flex-shrink:0}
+.mesa summary,.mesa .voltar{cursor:pointer;width:fit-content;list-style:none;display:flex;align-items:center;font-size:.91em;color:#d8e2db;gap:.65em;min-height:42px}
+.mesa summary::-webkit-details-marker{display:none}
+.mesa summary:after{content:"+";font-size:1.4em;font-weight:400}
+.mesa details[open] summary:after{content:"−"}
+.mesa .relato{position:relative;flex-shrink:0}
+.mesa .relato>div{position:absolute;right:0;top:100%;min-width:min(85vw,490px);z-index:3;padding:22px;background:var(--bone);color:var(--ink);font-size:16px;box-shadow:0 15px 40px #0003;max-height:52svh;overflow-y:auto}
+.mesa .relato p{margin-bottom:18px}
+.mesa .relato b{display:block;margin:0 0 4px}
+.mesa .relato a,.mesaLinks button:not(.cta),.mesaLinks a:not(.cta){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;font-weight:530}
+.mesa .relato a:hover{color:#184642}
+.mesa h1{font:700 clamp(32px,3.45vw,60px)/1.04 Archivo,sans-serif;letter-spacing:-.049em;margin:0;text-wrap:balance}
+.mesa .fala{font:400 clamp(22px,1.95vw,36px)/1.3 Serif,serif;letter-spacing:-.024em;color:#e3ede5;max-width:45em;margin:1.05em 0}
+.mesa .entry5{margin-top:clamp(25px,2.5vw,45px);background:var(--bone);width:100%;padding:7px}
+.mesa .entry5 textarea{width:100%;background:transparent;border:0;font-size:clamp(18px,1.4vw,24px);outline:0;line-height:1.32;color:var(--ink);padding:.5em .8em}
+.mesa .entry5 button{background:var(--deep);color:var(--bone)}
+.mesa .entry5 button .icon{transform:rotate(45deg)}
+.mesaLinks{margin-top:18px;gap:1.6em;flex-wrap:wrap}
+.mesaLinks button:not(.cta){display:flex;gap:.5em;align-items:center}
+.mesaLinks .icon{width:1.05em}
+.mesa .cta{background:var(--bone);color:var(--deep);font-size:1.04em;min-height:58px;padding:.82em 1.12em;gap:2em;font-weight:690}
+.mesa .cta:hover{background:var(--highlight);color:var(--deep)}
+.mesa:has(.conclusao){padding-block:clamp(32px,4vh,62px) clamp(86px,9.5vw,205px)}
+.mesa:has(.conclusao) .bridge{height:clamp(112px,13vw,235px)}
+.mesa .conclusao h1{font-size:clamp(33px,3.24vw,54px);line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
+.conclusao .fala{margin:.8em 0 .6em;font-size:clamp(23px,1.88vw,30px)}
+.conclusao .primeiroPasso{color:#dbe8e2;max-width:47em}
+.conclusao .ensaio{margin:.35em 0 1.12em}
+.conclusao .ensaio summary{color:var(--highlight);font-weight:575;min-height:44px}
+.conclusao .ensaio summary:hover{color:var(--bone)}
+.conclusao .ensaio p{color:#dbe8e2;font-size:.94em;max-width:49em}
+.conclusao .ensaio h2{margin:.94em 0 .25em;color:var(--highlight);font:580 .94em/1.24 Archivo,sans-serif;letter-spacing:-.02em}
+.convite{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:clamp(28px,4.6vw,74px);border-top:1px solid #f7f4eb47;padding-top:1.6em}
+#conviteIgor{font-size:1.08em;line-height:1.34;letter-spacing:-.018em;text-wrap:pretty}
+#especialista{width:100%;font-size:clamp(17px,1.42vw,22px);letter-spacing:-.015em;gap:1.7em}
+#especialista .icon{width:1.02em;height:1.02em;flex-shrink:0}
+#canalIgor{font-size:clamp(14px,1.07vw,16px);line-height:1.36;letter-spacing:-.01em;color:#c4d6ce;margin-top:.68em;text-align:center}
+#canalIgor span{white-space:nowrap}
+.conclusao .mesaLinks{margin-top:.85em;font-size:.88em;color:#c4d6ce}
+.mesa #ideias{color:#c4d6ce;font-size:.94em}
+.mesa #ideias:hover{color:var(--highlight)}
+.mesa label{display:block;margin:.84em 0 .55em;font-weight:570}
+.nomeLinha{gap:12px;align-items:stretch}
+.nomeLinha input,.mesa .revisar textarea{flex:1;background:#ffffff0a;border:1px solid #f7f4eb78;color:var(--bone);padding:14px 18px;min-width:0;outline-offset:3px;border-radius:0}
+.nomeLinha input::placeholder{color:#ccd7d4}
+.mesa .revisar{margin-top:12px}
+.mesa .revisar summary{color:var(--highlight)}
+.mesa .revisar textarea{width:100%;resize:vertical;display:block;line-height:1.45;font-size:17px}
+.mesa .aviso,.mesa .mensagemLabel{color:#c3d7d0;font-size:.86em;margin:.5em 0 1em}
+.escuta{min-height:210px;display:flex;align-items:center;gap:1.45em}
+.pulso{border-radius:50%;height:26px;flex:0 0 26px;background:var(--verm);animation:pulsa 1.6s ease infinite}
+.escuta h1{font-size:clamp(24px,2.4vw,38px)}
+@keyframes pulsa{50%{box-shadow:0 0 0 14px #fb482535}}
+@media(max-width:700px){
+ .mesa{padding:32px 6vw 120px;display:block}
+ .mesa .mono{font-size:11px;gap:9px;letter-spacing:.02em;flex:1}
+ .mesa .mono i{height:18px}
+ .mesa .topoMesa{gap:8px;margin-bottom:23px;padding-bottom:9px}
+ .mesa .voltar,.mesa summary{font-size:14px;gap:.33em}
+ .mesa .fala{font-size:21px}
+ .mesa .entry5 textarea{font-size:17px;padding:6px 8px}
+ .mesa h1{font-size:clamp(29px,7.8vw,40px);line-height:1.08}
+ .mesa:has(.conclusao){padding-block:21px 86px}
+ .mesa .conclusao h1{font-size:clamp(27px,7.55vw,38px)}
+ .mesa .conclusao .fala{font-size:21px;margin:.8em 0 .55em}
+ .convite{grid-template-columns:1fr;gap:18px;padding-top:1.08em}
+ #conviteIgor{font-size:17px}
+ #especialista{font-size:clamp(15px,4.43vw,19px);gap:.65em;padding:.89em .91em}
+ #canalIgor{font-size:13.5px}
+ .conclusao .ensaio{margin:.24em 0 .69em}
+ .conclusao .ensaio summary{font-size:15px}
+ .nomeLinha{align-items:stretch;flex-direction:column;gap:12px}
+ .mesa .cta{width:100%;min-height:53px}
+ .mesaLinks{gap:.45em 1.36em;margin-top:10px;font-size:16px}
+ .conclusao .mesaLinks{margin-top:.45em;font-size:14px;justify-content:center}
+ .mesa .entry5 button{width:44px;height:44px}
+ .mesa .relato>div{max-height:45svh}
+}
+@media(prefers-reduced-motion:reduce){.pulso{animation:none}}

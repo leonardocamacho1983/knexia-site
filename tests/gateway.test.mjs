@@ -46,3 +46,39 @@ test('Preserva as falas se quem relata passa a ser o autor da ação sem respald
  const r=await executar([t],simular({...v,briefing:'Eu parei a máquina.'}))
  assert.equal(r.briefing,t.texto)
 })
+
+test('Troca uma sondagem confusa pela orientação já disponível, sem mais chamadas',async()=>{
+ const folha={texto:'Quero melhorar a revisão da folha.',pergunta:''}
+ for(const pergunta of [
+  'Em qual revisão recente da folha a equipe travou ou voltou trabalho?',
+  'No fechamento de mês, o que a revisão da folha atrasou logo em seguida?',
+  'Quando foi a última revisão e quais foram os problemas?',
+  'Quando foi a última vez que vocês precisaram fazer a revisão mensal da folha de pagamento e conferir tudo?',
+  'Fale do ocorrido.'
+ ]){
+  const r=await executar([folha],simular({...v,pergunta}))
+  assert.equal(r.pergunta,'')
+  assert.equal(r.ideias[0],v.acao)
+ }
+ const simples='Da última vez que vocês fecharam a folha, o que deu mais trabalho?'
+ assert.equal((await executar([folha],simular({...v,pergunta:simples}))).pergunta,simples)
+})
+
+test('Respeita respostas curtas de quem prefere parar, sem bloquear quem quer começar',async()=>{
+ const anterior={pergunta:'O que deu mais trabalho?',texto:'Conferir as horas.'}
+ for(const texto of ['Não sei.', 'Eu não lembro', 'Prefiro pular.', 'Quero falar com um especialista', 'Pode parar.']){
+  assert.equal((await executar([turno,{...anterior,texto}])).pergunta,'')
+ }
+ assert.equal((await executar([{texto:'Não sei por onde começar com IA.',pergunta:''}])).pergunta,v.pergunta)
+ assert.equal((await executar([turno,anterior],simular({...v,pergunta:'O que deu mais TRABALHO ?'}))).pergunta,'')
+ assert.equal((await executar([turno,anterior],simular({...v,pergunta:'Como vocês conferem as horas hoje?'}))).pergunta,'Como vocês conferem as horas hoje?')
+})
+
+test('A orientação pode vir no primeiro relato ou logo após uma resposta',async()=>{
+ for(const turnos of [[turno],[turno,{pergunta:v.pergunta,texto:'Já fizemos uma triagem.'}]]){
+  const r=await executar(turnos,simular({...v,pergunta:''}))
+  assert.equal(r.pergunta,'')
+  assert.equal(r.pauta,v.pauta)
+  assert.equal(r.briefing,v.briefing)
+ }
+})

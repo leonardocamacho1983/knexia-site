@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { setTimeout as wait } from 'node:timers/promises'
 import { chromium } from 'playwright'
 import lighthouse from 'lighthouse'
 import desktop from 'lighthouse/core/config/desktop-config.js'
@@ -39,6 +40,23 @@ export function score(lhr, record) {
   }
 }
 
+// O contexto pode ficar pronto antes de o Chromium gravar a porta do DevTools.
+export async function waitForPort(profile, timeout = 5000) {
+  const file = join(profile, 'DevToolsActivePort')
+  const deadline = Date.now() + timeout
+  do {
+    try {
+      const match = /^(\d+)\r?\n/.exec(readFileSync(file, 'utf8'))
+      const port = Number(match?.[1])
+      if (port > 0 && port <= 65535) return port
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+    await wait(50)
+  } while (Date.now() < deadline)
+  throw new Error('Porta local do Chromium indisponível')
+}
+
 export async function lab(url, add) {
   // O mesmo navegador usado pelo Playwright abre uma porta local temporária para o Lighthouse.
   const profile = mkdtempSync(join(tmpdir(), 'knexia-lh-'))
@@ -47,8 +65,7 @@ export async function lab(url, add) {
     chrome = await chromium.launchPersistentContext(profile, {
       args: ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1'],
     })
-    const port = Number(readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0])
-    if (!Number.isInteger(port) || port < 1) throw new Error('Porta local do Chromium indisponível')
+    const port = await waitForPort(profile)
     for (const device of ['mobile', 'desktop']) {
       const config = device === 'desktop' ? desktop : agents
       const { lhr } = await lighthouse(url, { port, logLevel: 'error', output: 'json' }, config)

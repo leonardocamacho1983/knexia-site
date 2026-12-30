@@ -1,8 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PNG } from 'pngjs'
-import { score } from './lab.mjs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { score, waitForPort } from './lab.mjs'
 import { difference } from './browser.mjs'
+
+test('Lighthouse aguarda a porta completa do Chromium e limita a espera', async t => {
+  const profile = mkdtempSync(join(tmpdir(), 'knexia-port-'))
+  t.after(() => rmSync(profile, { recursive: true, force: true }))
+  const file = join(profile, 'DevToolsActivePort')
+  const port = waitForPort(profile)
+  writeFileSync(file, '42')
+  await assert.rejects(waitForPort(profile, 1), /Porta local/)
+  writeFileSync(file, '42819\n/devtools/browser/teste')
+  assert.equal(await port, 42819)
+})
 
 test('Lighthouse avisa sobre regressões e sinaliza medições ausentes', () => {
   const lhr = {

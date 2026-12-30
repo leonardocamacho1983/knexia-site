@@ -192,7 +192,9 @@ function track(event,area=''){
 @consultor@
 function render(){
  stopSky();
+ if(route().split('/')[0]==='proximo-passo'&&!passagem)history.replaceState(null,'',location.pathname);
  const parts=route().split('/'),id=parts[0]||'inicio',k=Object.hasOwn(all,parts[1])?parts[1]:'';
+ if(id==='inicio'&&passagem)limparConversa();
  const wasMenu=mode;
  mode=id==='menu'||id==='menu-areas';if(mode&&!wasMenu){previous=current;menuScroll=window.scrollY}
  current=id+(k?'/'+k:'');document.body.dataset.page=id;header();
@@ -201,6 +203,7 @@ function render(){
  else if(Object.hasOwn(goals,id))goal(id);
  else if(['conversa','pauta','mensagem'].includes(id)&&draft.trim()&&sessao?.origem===draft){analyze();consult(false,scope);track('orientacao_vista',scope)}
  else if(id==='contato'||id==='mensagem'){consult(true,k);track('contato_aberto',k)}
+ else if(id==='proximo-passo')encerramento();
  else if(['metodo','projetos','kinexia','privacidade','orcamento','agencias'].includes(id))guide(id);
  else if(id==='desafio')challenge(k);
  else{document.body.dataset.page="inicio";current="inicio";home();track('visita_site')}

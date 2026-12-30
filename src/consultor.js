@@ -1,6 +1,10 @@
-let sessao=null,nomeContato='',edicao=null,chaveEdicao=''
+let sessao=null,nomeContato='',edicao=null,chaveEdicao='',passagem=null
+function limparConversa(){
+ sessao=null;draft='';scope='';edicao=null;nomeContato='';chaveEdicao='';passagem=null
+}
 function analyze(enviar=false){
  if(!enviar||sessao?.origem===draft&&sessao.area===scope)return
+ passagem=null
  sessao={origem:draft,area:scope,turnos:[{texto:draft.trim(),pergunta:''}],livre:'',resposta:null,local:!aiAvailable,erro:false,final:false,pendente:false}
  edicao=null
 }
@@ -67,7 +71,7 @@ function mostrar(s){
    '<div class="mesaLinks">'+(r.pergunta?'<button id="continuar">Voltar à pergunta</button>':'')+'<button id="resetar">Outro desafio</button></div></article>')
   el('especialista').addEventListener('click',()=>track('conversa_estrategica_solicitada',s.area))
   el('dialogo').querySelector('.ensaio').ontoggle=e=>{if(e.target.open)track('detalhes_do_teste',s.area)}
-  el('resetar').onclick=()=>{sessao=null;draft='';edicao=null;nomeContato='';go('inicio');setTimeout(()=>el('note')?.focus(),60)}
+  el('resetar').onclick=()=>{limparConversa();go('inicio');setTimeout(()=>el('note')?.focus(),60)}
   if(el('continuar'))el('continuar').onclick=()=>{s.final=false;mostrar(s)}
   return
  }
@@ -110,6 +114,7 @@ function contatoIgor(k){
  const n=el('nomeIgor'),b=el('briefing'),d=b.closest('details')
  n.value=nomeContato
  b.value=edicao??msg(n.value)
+ if(passagem?.k===k&&edicao!==null)d.open=true
  n.oninput=()=>{
   const antes=saudacao(nomeContato)
   nomeContato=n.value;n.setCustomValidity('')
@@ -122,8 +127,38 @@ function contatoIgor(k){
   e.preventDefault()
   if(!n.value.trim()){n.setCustomValidity('Digite seu nome.');n.reportValidity();return}
   if(!b.value.trim()){d.open=true;b.setCustomValidity('Inclua uma mensagem.');b.reportValidity();return}
-  const url='https://wa.me/'+especialista.whatsapp+'?text='+encodeURIComponent(b.value.trim())
-  const a=document.createElement('a');a.href=url;a.rel='noopener noreferrer';a.target='_blank'
-  document.body.appendChild(a);track('whatsapp_clique',s?.area||k);a.click();a.remove()
+  nomeContato=n.value
+  edicao=b.value
+  passagem={nome:n.value.trim().split(/\s+/)[0],mensagem:b.value.trim(),pauta:r?.pauta,teste:r?.teste,k}
+  track('whatsapp_clique',s?.area||k)
+  abrirWhatsApp(passagem.mensagem)
+  go('proximo-passo')
  }
+}
+
+function abrirWhatsApp(mensagem){
+ const a=document.createElement('a')
+ a.href='https://wa.me/'+especialista.whatsapp+'?text='+encodeURIComponent(mensagem)
+ a.rel='noopener noreferrer';a.target='_blank'
+ document.body.appendChild(a);a.click();a.remove()
+}
+
+function encerramento(){
+ const {nome,mensagem,pauta,teste,k}=passagem
+ title('Sua conversa com o Igor')
+ const contato='contato'+(k?'/'+k:'')
+ const pergunta=pauta||goals[k]?.[3]||'Se a IA pudesse melhorar uma única coisa na sua empresa, que resultado você gostaria de ver primeiro?'
+ main.innerHTML='<section class="desfecho">'+
+  '<div class="orbita" aria-hidden="true"><i></i><i></i><i></i><span></span></div>'+
+  '<div class="bridge" aria-hidden="true"></div>'+
+  '<div class="desfechoTexto">'+
+   '<h1>Até já, '+safe(nome)+'.</h1>'+
+   '<div class="mono">'+(pauta?'Sua pauta com o Igor':'Para começar a conversa com o Igor')+'</div>'+
+   '<p id="pautaFinal">'+safe(pergunta)+'</p>'+
+   (teste?'<details><summary>Rever o primeiro teste</summary><p>'+safe(teste)+'</p></details>':'')+
+   '<div class="desfechoAcoes"><a id="voltarInicio" class="cta" href="#inicio">'+svg('M21 12H3m8-8-8 8 8 8')+'Voltar ao início</a>'+
+   '<button id="reabrirWhatsApp">Reabrir WhatsApp '+arrow+'</button></div>'+
+   '<p class="desfechoNota">Você confirma o envio no WhatsApp. <a id="revisarContato" href="#'+contato+'">Editar mensagem</a></p>'+
+  '</div></section>'
+ el('reabrirWhatsApp').onclick=()=>{track('whatsapp_reabertura',k);abrirWhatsApp(mensagem)}
 }

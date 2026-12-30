@@ -19,3 +19,10 @@
 AGENTS.md
 README.md
 scripts/vercel.mjs
+
+# O build é gerado no servidor a partir dos fontes públicos.
+/dist/
+/tests/
+/node_modules/
+/coverage/
+*.log

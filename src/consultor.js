@@ -51,7 +51,7 @@ async function proxima(s){
 }
 function mostrar(s){
  if(s!==sessao||!['conversa','pauta','mensagem'].includes(current)||!el('dialogo'))return
- const topo=topoMesa(s.local?'Roteiro local · sem IA':'Kinexia  /  Estratégia em IA',historico(s))
+ const topo=topoMesa(s.local?'Roteiro local · sem IA':s.final?'Sua pauta com o Igor':'Kinexia  /  Estratégia em IA',historico(s))
  if(s.pendente){
   const frases=frasesDaEscuta(s.turnos)
   desenhar(topo+'<div class="escuta"><canvas aria-hidden="true"></canvas><div role="status" aria-atomic="true"><h1>'+frases[0]+'</h1></div></div>')
@@ -84,7 +84,7 @@ function mostrar(s){
   return
  }
  const tenta=s.turnos.length===1&&/\bIA\b|inteligência artificial/i.test(r.pergunta)&&/\bjá\b|já |alguma vez|por conta/i.test(r.pergunta)&&/tenta|tentou|test|us[aoe]|experim|cheg|por conta/i.test(r.pergunta)
- desenhar(topo+'<p class="fala">'+safe(r.leitura)+'</p><h1 id="questao">'+safe(r.pergunta)+'</h1><form class="entry5" id="responder"><textarea rows="1" id="livre" maxlength="600" aria-labelledby="questao" placeholder="Escreva do seu jeito…" required></textarea><button aria-label="Enviar resposta">'+arrow+'</button></form><div class="mesaLinks">'+(tenta?'<button id="nunca">Ainda não</button>':'')+'<button id="ideias">Pular e ver a orientação '+svg('M4 12h16m-7-7 7 7-7 7')+'</button></div>')
+ desenhar(topo+'<h1 id="questao">'+safe(r.pergunta)+'</h1><form class="entry5" id="responder"><textarea rows="1" id="livre" maxlength="600" aria-labelledby="questao" placeholder="Pode ser em poucas palavras…" required></textarea><button aria-label="Enviar resposta">'+arrow+'</button></form><div class="mesaLinks">'+(tenta?'<button id="nunca">Ainda não</button>':'')+'<button id="ideias">Ver uma ideia agora '+svg('M4 12h16m-7-7 7 7-7 7')+'</button></div>')
  const n=el('livre')
  const fit=()=>{n.style.height='auto';n.style.height=Math.min(n.scrollHeight+2,160)+'px'}
  n.value=s.livre;fit()

@@ -191,6 +191,7 @@ function track(event,area=''){
 }
 @consultor@
 function render(){
+ pararEscuta();
  stopSky();
  if(route().split('/')[0]==='proximo-passo'&&!passagem)history.replaceState(null,'',location.pathname);
  const parts=route().split('/'),id=parts[0]||'inicio',k=Object.hasOwn(all,parts[1])?parts[1]:'';

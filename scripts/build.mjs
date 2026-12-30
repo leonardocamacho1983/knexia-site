@@ -7,7 +7,7 @@ const base = 'https://kinexia.com.br/'
 const scripts = {
   menu: src('menu.js'),
   inicio: src('inicio.js'),
-  consultor: ['canal.js', 'leituras.js', 'consultor.js'].map(src).join('\n'),
+  consultor: ['canal.js', 'leituras.js', 'escuta.js', 'consultor.js'].map(src).join('\n'),
 }
 const js = src('kinexia.js').replace(/@(menu|inicio|consultor)@/g, (_, name) => scripts[name])
 new Script(js, { filename: 'site.js' })

@@ -21,13 +21,18 @@ function historico(s){
 }
 function desenhar(html){
  const d=el('dialogo')
+ const estavaLendo=!!d.querySelector('.escuta')
+ pararEscuta()
  d.innerHTML=html;bindLinks()
+ if(estavaLendo&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  d.animate([{opacity:.55,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:230,easing:'ease-out'})
+ }
  if(d.getBoundingClientRect().top<0)window.scrollTo(0,0)
  d.focus({preventScroll:true})
 }
 async function proxima(s){
  if(s.pendente)return
- s.pendente=true;s.erro=false;s.pausa=false;s.resposta=null;edicao=null
+ s.pendente=true;s.inicioLeitura=performance.now();s.erro=false;s.pausa=false;s.resposta=null;edicao=null
  if(!s.local)mostrar(s)
  try{
   if(s.local)s.resposta=roteiroLocal(s.turnos,s.area)
@@ -48,7 +53,10 @@ function mostrar(s){
  if(s!==sessao||!['conversa','pauta','mensagem'].includes(current)||!el('dialogo'))return
  const topo=topoMesa(s.local?'Roteiro local · sem IA':'Kinexia  /  Estratégia em IA',historico(s))
  if(s.pendente){
-  desenhar(topo+'<div class="escuta" role="status"><span class="pulso" aria-hidden="true"></span><h1>'+(s.turnos.length===1?'Lendo seu desafio…':'Analisando sua resposta…')+'</h1></div>');return
+  const frases=frasesDaEscuta(s.turnos)
+  desenhar(topo+'<div class="escuta"><canvas aria-hidden="true"></canvas><div role="status" aria-atomic="true"><h1>'+frases[0]+'</h1></div></div>')
+  iniciarEscuta(el('dialogo').querySelector('.escuta'),frases,s.inicioLeitura)
+  return
  }
  if(s.erro){
   desenhar(topo+'<h1>'+(s.pausa?'Aguarde um minuto para continuar.':'A IA ficou indisponível.')+'</h1><p class="fala">Sua conversa está aqui. Você pode tentar de novo ou levar o que já contou diretamente ao Igor.</p><div class="mesaLinks"><button class="cta" id="retry">Tentar de novo '+arrow+'</button><a href="#contato">Falar com Igor</a><button id="local">Usar roteiro sem IA</button></div>')
